@@ -1,0 +1,31 @@
+@page
+@model ECommerce.Pages.Utilisateur.IndexModel
+@{
+    ViewData["Title"] = "Accueil";
+}
+
+<h2 class="titre-bloc">Nos catégories</h2>
+
+<div class="grille-categories">
+    @foreach (var c in Model.Categories)
+    {
+        <a href="/Utilisateur/Catalogue?CategorieId=@c.Id" class="carte-categorie">
+            <div class="carte-categorie-image">
+                <img src="@c.ImageUrl" alt="@c.Nom" />
+            </div>
+            <span class="carte-categorie-nom">@c.Nom <span class="fleche">→</span></span>
+        </a>
+    }
+</div>
+
+<div class="titre-section">
+    <h2>Nos produits populaires</h2>
+    <a href="/Utilisateur/Catalogue">Voir tout →</a>
+</div>
+
+<div class="grille">
+    @foreach (var produit in Model.Produits)
+    {
+        <partial name="_CarteProduit" model="produit" />
+    }
+</div>

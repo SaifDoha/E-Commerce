@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - NEXORA Admin</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+
+    <!-- En-tête de l'administration -->
+    <header class="entete entete-admin">
+        <a href="/Admin" class="logo">NEXORA<span>.</span> <small>Administration</small></a>
+
+        <nav class="menu-admin">
+            <a href="/Admin">Produits</a>
+            <a href="/Admin/Create">Ajouter un produit</a>
+            <a href="/">Voir le site</a>
+        </nav>
+    </header>
+
+    <main class="page">
+        @RenderBody()
+    </main>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

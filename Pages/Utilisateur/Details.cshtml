@@ -1,0 +1,70 @@
+@page
+@model ECommerce.Pages.Utilisateur.DetailsModel
+@{
+    ViewData["Title"] = Model.Produit.Nom;
+}
+
+<p class="chemin">
+    <a href="/">Accueil</a> &gt;
+    <a href="/Utilisateur/Catalogue?CategorieId=@Model.Produit.CategorieId">@Model.NomCategorie</a> &gt;
+    @Model.Produit.Nom
+</p>
+
+<div class="details">
+    <img src="@Model.Produit.ImageUrl" alt="@Model.Produit.Nom" />
+
+    <div class="details-infos">
+        <h1>@Model.Produit.Nom</h1>
+        <p class="gris">Catégorie : @Model.NomCategorie</p>
+        <p class="grand-prix">@Model.Produit.Prix DH</p>
+
+        @if (Model.Produit.Stock > 0)
+        {
+            <p class="en-stock">En stock (@Model.Produit.Stock disponibles)</p>
+        }
+        else
+        {
+            <p class="epuise">Épuisé</p>
+        }
+
+        <h3>Description</h3>
+        <p>@Model.Produit.Description</p>
+    </div>
+
+    <div class="boite-achat">
+        <p class="grand-prix">@Model.Produit.Prix DH</p>
+        <p>Livraison gratuite</p>
+        <p>Retours faciles sous 14 jours</p>
+
+        @if (Model.Produit.Stock > 0)
+        {
+            <form method="post"
+                  asp-page="/Utilisateur/Panier"
+                  asp-page-handler="Ajouter"
+                  asp-route-produitId="@Model.Produit.Id" >
+
+                <label for="quantite">Quantité</label>
+
+                <input type="number"
+                       id="quantite"
+                       name="quantite"
+                       min="1"
+                       max="@Model.Produit.Stock"
+                       value="1"
+                       class="champ"
+                       required />
+
+                <button type="submit" class="bouton">
+                    Ajouter au panier
+                </button>
+
+            </form>
+        }
+        else
+        {
+            <p class="epuise">Produit indisponible</p>
+        }
+        <a href="/Utilisateur/Catalogue" class="bouton bouton-blanc">Continuer mes achats </a>
+    </div>
+
+</div>

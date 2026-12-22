@@ -1,0 +1,16 @@
+@page
+@model ECommerce.Pages.Admin.DeleteModel
+@{
+    ViewData["Title"] = "Supprimer";
+}
+
+<div class="formulaire">
+    <h1>Supprimer ce produit ?</h1>
+    <img src="@Model.Produit.ImageUrl" alt="" class="apercu" />
+    <p><strong>@Model.Produit.Nom</strong> - @Model.Produit.Prix DH</p>
+
+    <form method="post">
+        <button type="submit" class="bouton bouton-rouge">Oui, supprimer</button>
+        <a href="/Admin">Annuler</a>
+    </form>
+</div>

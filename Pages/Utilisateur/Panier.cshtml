@@ -1,0 +1,193 @@
+﻿@page
+@model ECommerce.Pages.Utilisateur.PanierModel
+
+@{
+    ViewData["Title"] = "Mon panier";
+    var confirmation = TempData["Succes"] as string;
+}
+
+<h1 class="titre-bloc">Mon panier</h1>
+
+@if (confirmation != null)
+{
+    <div class="confirmation" role="status">
+        <h2>@confirmation</h2>
+        <p>Paiement à la livraison.</p>
+        <a asp-page="/Utilisateur/Commandes" class="bouton">Voir mes commandes</a>
+        @if (TempData["AlerteMail"] is string alerte)
+        {
+            <p class="erreur">@alerte</p>
+        }
+    </div>
+}
+
+<!-- Afficher les messages d'erreur -->
+@if (TempData["Erreur"] != null)
+{
+    <p class="erreur" role="alert">
+        @TempData["Erreur"]
+    </p>
+}
+
+<!-- Vérifier si le panier est vide -->
+@if (Model.Articles.Count == 0)
+{
+    <div class="vide">
+        @if (confirmation == null)
+        {
+            <h2>Votre panier est vide</h2>
+        }
+        <a href="/Utilisateur/Catalogue" class="bouton">
+            Découvrir les produits
+        </a>
+    </div>
+}
+else
+{
+    <div style="overflow-x:auto">
+        <table class="tableau">
+            <tr>
+                <th>Image</th>
+                <th>Produit</th>
+                <th>Prix</th>
+                <th>Quantité</th>
+                <th>Sous-total</th>
+                <th>Action</th>
+            </tr>
+
+            @foreach (var article in Model.Articles)
+            {
+                // Rechercher le produit correspondant
+                var produit = Model.Produits.FirstOrDefault(p => p.Id == article.ProduitId);
+                <tr>
+                    @if (produit != null)
+                    {
+                        <td>
+                            <img src="@produit.ImageUrl"
+                                 alt="@produit.Nom"
+                                 class="miniature" />
+                        </td>
+                        <td>
+                            @produit.Nom
+                        </td>
+
+                        <td>
+                            @produit.Prix DH
+                        </td>
+
+                        <td>
+                            @if (produit.Stock > 0)
+                            {
+                                <form method="post" asp-page-handler="Modifier">
+
+                                    <input type="hidden"
+                                           name="produitId"
+                                           value="@article.ProduitId" />
+
+                                    <input type="number"
+                                           name="quantite"
+                                           min="1"
+                                           max="@produit.Stock"
+                                           value="@article.Quantite"
+                                           aria-label="Quantité de @produit.Nom"
+                                           required />
+                                    <button type="submit" class="bouton">Modifier</button>
+                                </form>
+
+                                @if (article.Quantite > produit.Stock)
+                                {
+                                    <p class="erreur">
+                                        Stock disponible :
+                                        @produit.Stock
+                                    </p>
+                                }
+                            }
+                            else
+                            {
+                                <p class="epuise">
+                                    Produit épuisé
+                                </p>
+                            }
+
+                        </td>
+                        <td>
+                            @(produit.Prix * article.Quantite) DH
+                        </td>
+                    }
+                    else
+                    {
+                        <td colspan="5" class="erreur">
+                            Ce produit n'est plus disponible.
+                        </td>
+                    }
+
+                    <!-- Supprimer un article -->
+                    <td>
+
+                        <form method="post"
+                              asp-page-handler="Supprimer">
+
+                            <input type="hidden"
+                                   name="produitId"
+                                   value="@article.ProduitId" />
+
+                            <button type="submit"
+                                    class="bouton bouton-rouge">
+                                Supprimer
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+            }
+
+        </table>
+
+    </div>
+
+    <!-- Résumé du panier -->
+    <div class="panneau">
+
+        @if (Model.PanierValide)
+        {
+            <h2>Total du panier</h2>
+
+            <p class="grand-prix">
+                @Model.Total DH
+            </p>
+        }
+        else
+        {
+            <p class="erreur">
+                Veuillez modifier les quantités ou supprimer
+                les produits indisponibles.
+            </p>
+        }
+
+        <div class="actions">
+
+            <a href="/Utilisateur/Catalogue"
+               class="bouton bouton-blanc">
+                Continuer mes achats
+            </a>
+
+            <!-- Vider le panier -->
+            <form method="post" asp-page-handler="Vider">
+
+                <button type="submit"
+                        class="bouton bouton-rouge">
+                    Vider le panier
+                </button>
+
+            </form>
+
+            @if (Model.PanierValide)
+            {
+                <a asp-page="/Utilisateur/Validation" class="bouton">Commander</a>
+            }
+        </div>
+
+    </div>
+}

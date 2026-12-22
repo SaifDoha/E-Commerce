@@ -1,0 +1,81 @@
+﻿@inject ECommerce.Data.ECommerceContext _context
+@inject ECommerce.Services.PanierService _panierService
+@{
+    int? clientId = Context.Session.GetInt32("ClientId");
+    string? prenom = clientId.HasValue ? _context.Client.Find(clientId.Value)?.Prenom : null;
+    var categories = _context.Categorie.ToList();
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - NEXORA</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <!-- ===== Barre du haut ===== -->
+    <header class="entete">
+        <a href="/" class="logo">NEXORA<span>.</span></a>
+
+        <div class="bloc-entete">
+            <strong>Maroc</strong>
+        </div>
+
+        <!-- Recherche avec choix de la catégorie -->
+        <form action="/Utilisateur/Catalogue" method="get" class="recherche">
+            <select name="CategorieId" class="recherche-categorie">
+                <option value="">Toutes nos catégories</option>
+                @foreach (var c in categories)
+                {
+                    <option value="@c.Id">@c.Nom</option>
+                }
+            </select>
+            <input type="text" name="Recherche" placeholder="Rechercher sur NEXORA" />
+            <button type="submit">Rechercher</button>
+        </form>
+
+        <span class="bloc-entete langue">FR</span>
+
+        @if (prenom != null)
+        {
+            <span class="bloc-entete">
+                <small>Bonjour,</small>
+                <strong>@prenom</strong>
+            </span>
+        }
+
+        <a asp-page="/Utilisateur/Commandes" class="bloc-entete">
+            <strong>Mes commandes</strong>
+        </a>
+
+        <a asp-page="/Utilisateur/Panier" class="bloc-entete panier">
+            <strong>Panier</strong>
+            <span class="compteur">@_panierService.CompterArticles()</span>
+        </a>
+    </header>
+
+    <!-- ===== Barre des catégories ===== -->
+    <nav class="menu">
+        <a href="/Utilisateur/Catalogue" class="menu-toutes">☰ Toutes</a>
+
+        @foreach (var c in categories)
+        {
+            <a href="/Utilisateur/Catalogue?CategorieId=@c.Id">@c.Nom</a>
+        }
+        <a href="/Utilisateur/Catalogue?Tri=prix_croissant">Petits prix</a>
+
+        <span class="menu-message">Livraison offerte dès 500 DH</span>
+    </nav>
+
+    <main class="page">
+        @RenderBody()
+    </main>
+
+    <footer class="pied">
+        NEXORA
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

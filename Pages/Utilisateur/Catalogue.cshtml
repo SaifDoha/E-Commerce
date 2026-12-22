@@ -1,0 +1,37 @@
+@page
+@model ECommerce.Pages.Utilisateur.CatalogueModel
+@{
+    ViewData["Title"] = "Catalogue";
+}
+
+<div class="catalogue">
+    <section class="contenu">
+
+        <div class="banniere">
+            <h1>@Model.Titre</h1>
+            <p>@Model.Produits.Count produit(s)</p>
+        </div>
+        <form method="get" class="barre-tri">
+            <input type="hidden" name="CategorieId" value="@Model.CategorieId" />
+            <input type="hidden" name="Recherche" value="@Model.Recherche" />
+            <label>Trier par :</label>
+            <select name="Tri" onchange="this.form.submit()">
+                <option value="nom">Nom</option>
+                <option value="prix_croissant" selected="@(Model.Tri == "prix_croissant")">Prix croissant</option>
+                <option value="prix_decroissant" selected="@(Model.Tri == "prix_decroissant")">Prix décroissant</option>
+            </select>
+        </form>
+
+        @if (Model.Produits.Count == 0)
+        {
+            <p class="vide">Aucun produit trouvé.</p>
+        }
+
+        <div class="grille">
+            @foreach (var produit in Model.Produits)
+            {
+                <partial name="_CarteProduit" model="produit" />
+            }
+        </div>
+    </section>
+</div>

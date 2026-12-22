@@ -1,0 +1,49 @@
+@page
+@model ECommerce.Pages.Admin.EditModel
+@{
+    ViewData["Title"] = "Modifier le produit";
+}
+
+<h1>Modifier le produit</h1>
+
+<form method="post" class="formulaire">
+    <input type="hidden" asp-for="Produit.Id" />
+
+    <label asp-for="Produit.Nom"></label>
+    <input asp-for="Produit.Nom" class="champ" />
+    <span asp-validation-for="Produit.Nom" class="erreur"></span>
+
+    <label asp-for="Produit.Description"></label>
+    <textarea asp-for="Produit.Description" class="champ" rows="3"></textarea>
+    <span asp-validation-for="Produit.Description" class="erreur"></span>
+
+    <label asp-for="Produit.Prix">Prix (DH)</label>
+    <input asp-for="Produit.Prix" type="number" step="0.01" class="champ" />
+    <span asp-validation-for="Produit.Prix" class="erreur"></span>
+
+    <label asp-for="Produit.Stock"></label>
+    <input asp-for="Produit.Stock" type="number" class="champ" />
+    <span asp-validation-for="Produit.Stock" class="erreur"></span>
+
+    <label asp-for="Produit.CategorieId"></label>
+    <select asp-for="Produit.CategorieId" class="champ">
+        <option value="0">-- Choisir une catégorie --</option>
+        @foreach (var c in Model.Categories)
+        {
+            <option value="@c.Id">@c.Nom</option>
+        }
+    </select>
+    <span asp-validation-for="Produit.CategorieId" class="erreur"></span>
+
+    <label asp-for="Produit.ImageUrl"></label>
+    <input asp-for="Produit.ImageUrl" class="champ" id="image" oninput="afficherImage()" />
+    <span asp-validation-for="Produit.ImageUrl" class="erreur"></span>
+    <img id="apercu" class="apercu" src="@Model.Produit.ImageUrl" alt="" />
+
+    <button type="submit" class="bouton">Enregistrer</button>
+    <a href="/Admin">Annuler</a>
+</form>
+
+@section Scripts {
+    <script src="~/js/site.js"></script>
+}

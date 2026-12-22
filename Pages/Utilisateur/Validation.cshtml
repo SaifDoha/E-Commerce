@@ -1,0 +1,154 @@
+@page
+@model ECommerce.Pages.Utilisateur.ValidationModel
+
+@{
+    ViewData["Title"] = "Validation de commande";
+}
+
+<div class="entete-page">
+    <a href="/Utilisateur/Panier">← Retour au panier</a>
+
+    <h1>Validation de commande</h1>
+
+    <p class="gris">
+        @(Model.CoordonneesEnSession
+            ? "Vos coordonnées sont déjà renseignées. Vérifiez la livraison puis confirmez votre commande."
+            : "Renseignez vos coordonnées de livraison.")
+    </p>
+</div>
+
+<form method="post" class="panneau validation"
+      onsubmit="this.querySelector('button[type=submit]').disabled = true">
+
+    <!-- Afficher les erreurs générales -->
+    <div asp-validation-summary="All" class="erreur" role="alert"></div>
+    <div class="colonnes">
+        <!-- Informations du client -->
+        <section class="colonne-gauche">
+
+            <h2>Livraison</h2>
+
+            @if (Model.CoordonneesEnSession)
+            {
+                <p><strong>@Model.Client.Prenom @Model.Client.Nom</strong></p>
+                <p>@Model.Client.Adresse, @Model.Client.Ville</p>
+                <p>@Model.Client.Telephone<br />@Model.Client.Email</p>
+            }
+
+            <details open="@(!Model.CoordonneesEnSession)">
+                <summary style="cursor:pointer; margin-bottom:16px; color:var(--bleu-petrole)">
+                    @(Model.CoordonneesEnSession ? "Modifier mes coordonnées" : "Informations du client")
+                </summary>
+                <div class="deux-champs">
+
+                    <!-- Nom -->
+                    <div class="groupe">
+                        <label asp-for="Client.Nom"></label>
+                        <input asp-for="Client.Nom" class="champ" />
+                        <span asp-validation-for="Client.Nom"
+                              class="erreur"></span>
+                    </div>
+
+                    <!-- Prénom -->
+                    <div class="groupe">
+                        <label asp-for="Client.Prenom"></label>
+                        <input asp-for="Client.Prenom" class="champ" />
+                        <span asp-validation-for="Client.Prenom"
+                              class="erreur"></span>
+                    </div>
+
+                </div>
+
+                <!-- Email -->
+                <div class="groupe">
+                    <label asp-for="Client.Email"></label>
+
+                    <input asp-for="Client.Email"
+                           type="email" class="champ" />
+
+                    <span asp-validation-for="Client.Email"
+                          class="erreur"></span>
+                </div>
+
+                <!-- Téléphone -->
+                <div class="groupe">
+                    <label asp-for="Client.Telephone"></label>
+
+                    <input asp-for="Client.Telephone"
+                           type="tel" class="champ" />
+
+                    <span asp-validation-for="Client.Telephone"
+                          class="erreur"></span>
+                </div>
+
+                <!-- Adresse -->
+                <div class="groupe">
+                    <label asp-for="Client.Adresse"></label>
+
+                    <textarea asp-for="Client.Adresse"
+                              class="champ" rows="3"></textarea>
+
+                    <span asp-validation-for="Client.Adresse"
+                          class="erreur"></span>
+                </div>
+
+                <!-- Ville -->
+                <div class="groupe">
+                    <label asp-for="Client.Ville"></label>
+
+                    <input asp-for="Client.Ville" class="champ" />
+
+                    <span asp-validation-for="Client.Ville"
+                          class="erreur"></span>
+                </div>
+            </details>
+        </section>
+
+        <!-- Récapitulatif de la commande -->
+        <section class="colonne-droite recapitulatif">
+            <h2>Votre commande</h2>
+            @foreach (var ligne in Model.Lignes)
+            {
+                decimal sousTotal = ligne.Quantite * ligne.PrixUnitaire;
+                <input type="hidden" name="produits" value="@ligne.ProduitId" />
+                <input type="hidden" name="quantites" value="@ligne.Quantite" />
+                <input type="hidden" name="prix" value="@ligne.PrixUnitaire" />
+                <div class="ligne-achat">
+                    @if (!string.IsNullOrWhiteSpace(ligne.Produit?.ImageUrl))
+                    {
+                        <img class="miniature" src="@ligne.Produit.ImageUrl" alt="" />
+                    }
+                    <div class="designation">
+                        <strong>@ligne.Produit?.Nom</strong>
+                        <p class="gris">
+                            @ligne.Quantite × @ligne.PrixUnitaire.ToString("F2") DH
+                        </p>
+                    </div>
+                    <strong>@sousTotal.ToString("F2") DH</strong>
+                </div>
+            }
+
+            <h3>Total à payer à la livraison</h3>
+
+            <p class="grand-prix">
+                @Model.Total.ToString("F2") DH
+            </p>
+
+        </section>
+
+    </div>
+
+    <!-- Boutons -->
+    <div class="actions">
+
+        <a href="/Utilisateur/Panier"
+           class="bouton bouton-blanc">
+            Annuler
+        </a>
+
+        <button type="submit" class="bouton">
+            Confirmer la commande
+        </button>
+    </div>
+
+</form>

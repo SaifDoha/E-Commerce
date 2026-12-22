@@ -1,0 +1,67 @@
+﻿@page
+@model ECommerce.Pages.Utilisateur.CommandesModel
+
+@{
+    ViewData["Title"] = "Mes commandes";
+}
+
+<div class="mes-commandes">
+    <div class="entete-page">
+        <a asp-page="/Utilisateur/Catalogue">← Retour au catalogue</a>
+        <h1>Mes commandes</h1>
+        <p class="gris">Historique des commandes associées à votre fiche client.</p>
+    </div>
+
+    @if (Model.Commandes.Count == 0)
+    {
+        <div class="vide">
+            <h2>Aucune commande à afficher</h2>
+            <p>Après validation, vos commandes apparaîtront ici.</p>
+            <a asp-page="/Utilisateur/Catalogue" class="bouton">Découvrir les produits</a>
+        </div>
+    }
+
+    @foreach (var commande in Model.Commandes)
+    {
+        decimal total = 0;
+
+        <article class="panneau achat">
+            <header>
+                <h2>Commande n° @commande.Id</h2>
+                <time datetime="@commande.DateCommande.ToString("s")">
+                    @commande.DateCommande.ToString("dd/MM/yyyy à HH:mm")
+                </time>
+            </header>
+
+            @foreach (var ligne in commande.Lignes)
+            {
+                decimal sousTotal = ligne.Quantite * ligne.PrixUnitaire;
+                total += sousTotal;
+
+                <div class="ligne-achat">
+                    @if (!string.IsNullOrWhiteSpace(ligne.Produit?.ImageUrl))
+                    {
+                        <img class="miniature" src="@ligne.Produit.ImageUrl" alt="" loading="lazy" />
+                    }
+                    <div class="designation">
+                        <strong>@(ligne.Produit?.Nom ?? "Produit indisponible")</strong>
+                        <p class="gris">@ligne.Quantite × @ligne.PrixUnitaire.ToString("F2") DH</p>
+                    </div>
+                    <strong>@sousTotal.ToString("F2") DH</strong>
+                </div>
+            }
+
+            <footer>
+                <span>Paiement à la livraison</span>
+                @if (commande.Lignes.Count > 0)
+                {
+                    <strong>Total @total.ToString("F2") DH</strong>
+                }
+                else
+                {
+                    <span>Détail indisponible</span>
+                }
+            </footer>
+        </article>
+    }
+</div>
