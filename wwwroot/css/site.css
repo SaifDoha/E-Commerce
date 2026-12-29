@@ -960,3 +960,57 @@ h1, h2, h3 {
         transition: none !important;
     }
 }
+
+/* Promotions */
+.table-produits {
+    overflow-x: auto;
+}
+
+.promotion-admin {
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: var(--arrondi);
+    background: var(--bleu-clair);
+}
+
+.promotion-admin label {
+    margin-top: 0;
+}
+
+.promotion-admin small,
+.promotion-admin output {
+    display: block;
+    margin-top: 6px;
+}
+
+.promotion-admin output {
+    color: var(--bleu-petrole);
+    font-weight: 700;
+}
+
+.remise {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--gris-texte);
+}
+
+.taux-remise {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: #ffede7;
+    color: #9c331e;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.prix-final {
+    white-space: nowrap;
+    font-weight: 800;
+}

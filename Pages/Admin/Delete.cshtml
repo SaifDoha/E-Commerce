@@ -1,5 +1,6 @@
 @page
 @model ECommerce.Pages.Admin.DeleteModel
+@inject ECommerce.Services.ProduitService ProduitService
 @{
     ViewData["Title"] = "Supprimer";
 }
@@ -7,7 +8,17 @@
 <div class="formulaire">
     <h1>Supprimer ce produit ?</h1>
     <img src="@Model.Produit.ImageUrl" alt="" class="apercu" />
-    <p><strong>@Model.Produit.Nom</strong> - @Model.Produit.Prix DH</p>
+    <p>
+        <strong>@Model.Produit.Nom</strong> -
+        @if (Model.Produit.ValeurPromotion > 0)
+        {
+            <span class="remise">
+                <del>@Model.Produit.Prix.ToString("F2") DH</del>
+                <span class="taux-remise">-@(Model.Produit.ValeurPromotion.ToString("0.##")) %</span>
+            </span>
+        }
+        <span class="prix-final">@ProduitService.CalculerPrixFinal(Model.Produit).ToString("F2") DH</span>
+    </p>
 
     <form method="post">
         <button type="submit" class="bouton bouton-rouge">Oui, supprimer</button>

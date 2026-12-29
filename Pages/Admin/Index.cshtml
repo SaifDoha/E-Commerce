@@ -1,5 +1,6 @@
 @page
 @model ECommerce.Pages.Admin.IndexModel
+@inject ECommerce.Services.ProduitService ProduitService
 @{
     ViewData["Title"] = "Gestion des produits";
 }
@@ -14,11 +15,14 @@
     <p class="erreur" role="alert">@erreur</p>
 }
 
+<div class="table-produits">
 <table class="tableau">
     <tr>
         <th>Image</th>
         <th>Nom</th>
-        <th>Prix</th>
+        <th>Prix initial</th>
+        <th>Promotion</th>
+        <th>Prix final</th>
         <th>Stock</th>
         <th>Actions</th>
     </tr>
@@ -27,7 +31,18 @@
         <tr>
             <td><img src="@produit.ImageUrl" alt="" class="miniature" /></td>
             <td>@produit.Nom</td>
-            <td>@produit.Prix DH</td>
+            <td>@produit.Prix.ToString("F2") DH</td>
+            <td>
+                @if (produit.ValeurPromotion > 0)
+                {
+                    <span class="taux-remise">-@(produit.ValeurPromotion.ToString("0.##")) %</span>
+                }
+                else
+                {
+                    <span class="gris">Aucune</span>
+                }
+            </td>
+            <td><strong>@ProduitService.CalculerPrixFinal(produit).ToString("F2") DH</strong></td>
             <td>@produit.Stock</td>
             <td>
                 <a href="/Utilisateur/Details?id=@produit.Id">Voir</a> |
@@ -37,3 +52,4 @@
         </tr>
     }
 </table>
+</div>
