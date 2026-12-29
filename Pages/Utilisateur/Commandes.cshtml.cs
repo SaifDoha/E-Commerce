@@ -1,11 +1,14 @@
 using ECommerce.Data;
 using ECommerce.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace ECommerce.Pages.Utilisateur
 {
+    [Authorize] // connexion obligatoire
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public class CommandesModel : PageModel
     {
@@ -19,16 +22,12 @@ namespace ECommerce.Pages.Utilisateur
 
         public void OnGet()
         {
-            // Récupérer l'identifiant du client
-            int? clientId = HttpContext.Session.GetInt32("ClientId");
-            if (clientId == null)
-            {
-                return;
-            }
+            // Récupérer l'identifiant du client connecté
+            int clientId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
             Commandes = _context.Commande
                 .AsNoTracking()
-                .Where(c => c.ClientId == clientId.Value)
+                .Where(c => c.ClientId == clientId)
                 .Include(c => c.Lignes)
                 .ThenInclude(l => l.Produit)
                 .OrderByDescending(c => c.DateCommande)

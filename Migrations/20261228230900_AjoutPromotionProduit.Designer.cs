@@ -111,6 +111,36 @@ namespace ECommerce.Migrations
                     b.ToTable("Commande");
                 });
 
+            modelBuilder.Entity("ECommerce.Models.Compte", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClientId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("MotDePasseHash")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClientId");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("Compte");
+                });
+
             modelBuilder.Entity("ECommerce.Models.LigneCommande", b =>
                 {
                     b.Property<int>("Id")
@@ -185,6 +215,17 @@ namespace ECommerce.Migrations
                 {
                     b.HasOne("ECommerce.Models.Client", "Client")
                         .WithMany("Commandes")
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Client");
+                });
+
+            modelBuilder.Entity("ECommerce.Models.Compte", b =>
+                {
+                    b.HasOne("ECommerce.Models.Client", "Client")
+                        .WithMany()
                         .HasForeignKey("ClientId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();

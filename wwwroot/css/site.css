@@ -211,6 +211,7 @@ h1, h2, h3 {
 
 .recherche input {
     flex: 1;
+    min-width: 0;
     border: none;
     padding: 0 14px;
     font-family: inherit;
@@ -934,6 +935,53 @@ h1, h2, h3 {
 @media (max-width: 540px) {
     .mes-commandes .achat { padding: 16px; }
     .ligne-achat .miniature { display: none; }
+}
+
+/* ===== CONNEXION ET INSCRIPTION ===== */
+
+.page-compte {
+    max-width: 400px;
+    margin: 0 auto;
+    padding: 30px 16px;
+}
+
+.logo-compte {
+    display: block;
+    text-align: center;
+    color: var(--bleu-nuit);
+    margin-bottom: 16px;
+}
+
+.logo-compte:hover {
+    color: var(--bleu-nuit);
+    border-color: transparent;
+}
+
+.boite-compte h1 { font-size: 26px; margin: 0 0 18px; }
+.boite-compte p { overflow-wrap: anywhere; }
+.boite-compte .bouton, .bouton-large { display: block; width: 100%; }
+.boite-compte ul { list-style: none; margin: 0 0 14px; padding: 0; }
+.deja-client { font-size: 14px; margin: 20px 0 0; }
+
+.separateur {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 24px 0 14px;
+    color: var(--gris-texte);
+    font-size: 13px;
+}
+
+.separateur::before, .separateur::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--gris-bordure);
+}
+
+.bouton-entete {
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
 }
 
 /* ===== 14. PETITS ÉCRANS ===== */

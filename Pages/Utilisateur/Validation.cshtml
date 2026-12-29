@@ -11,7 +11,7 @@
     <h1>Validation de commande</h1>
 
     <p class="gris">
-        @(Model.CoordonneesEnSession
+        @(Model.CoordonneesEnregistrees
             ? "Vos coordonnées sont déjà renseignées. Vérifiez la livraison puis confirmez votre commande."
             : "Renseignez vos coordonnées de livraison.")
     </p>
@@ -28,47 +28,19 @@
 
             <h2>Livraison</h2>
 
-            @if (Model.CoordonneesEnSession)
+            <p><strong>@Model.Client.Prenom @Model.Client.Nom</strong></p>
+            <p>@Model.Client.Email</p>
+
+            @if (Model.CoordonneesEnregistrees)
             {
-                <p><strong>@Model.Client.Prenom @Model.Client.Nom</strong></p>
                 <p>@Model.Client.Adresse, @Model.Client.Ville</p>
-                <p>@Model.Client.Telephone<br />@Model.Client.Email</p>
+                <p>@Model.Client.Telephone</p>
             }
 
-            <details open="@(!Model.CoordonneesEnSession)">
+            <details open="@(!Model.CoordonneesEnregistrees)">
                 <summary style="cursor:pointer; margin-bottom:16px; color:var(--bleu-petrole)">
-                    @(Model.CoordonneesEnSession ? "Modifier mes coordonnées" : "Informations du client")
+                    @(Model.CoordonneesEnregistrees ? "Modifier mes coordonnées de livraison" : "Coordonnées de livraison")
                 </summary>
-                <div class="deux-champs">
-
-                    <!-- Nom -->
-                    <div class="groupe">
-                        <label asp-for="Client.Nom"></label>
-                        <input asp-for="Client.Nom" class="champ" />
-                        <span asp-validation-for="Client.Nom"
-                              class="erreur"></span>
-                    </div>
-
-                    <!-- Prénom -->
-                    <div class="groupe">
-                        <label asp-for="Client.Prenom"></label>
-                        <input asp-for="Client.Prenom" class="champ" />
-                        <span asp-validation-for="Client.Prenom"
-                              class="erreur"></span>
-                    </div>
-
-                </div>
-
-                <!-- Email -->
-                <div class="groupe">
-                    <label asp-for="Client.Email"></label>
-
-                    <input asp-for="Client.Email"
-                           type="email" class="champ" />
-
-                    <span asp-validation-for="Client.Email"
-                          class="erreur"></span>
-                </div>
 
                 <!-- Téléphone -->
                 <div class="groupe">

@@ -1,12 +1,15 @@
 ﻿using ECommerce.Data;
 using ECommerce.Models;
 using ECommerce.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace ECommerce.Pages.Utilisateur
 {
+    [Authorize] // il faut être connecté pour commander
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public class ValidationModel : PageModel
     {
@@ -24,15 +27,14 @@ namespace ECommerce.Pages.Utilisateur
             _emailService = emailService;
         }
 
-        // Récupérer les informations du formulaire
-        [BindProperty]
-        public Client Client { get; set; } = new Client();
+        // La fiche est chargée depuis la base pour le compte connecté.
+        public Client Client { get; private set; } = new Client();
 
         public List<LigneCommande> Lignes { get; set; } = new List<LigneCommande>();
 
         public decimal Total { get; set; } = 0;
 
-        public bool CoordonneesEnSession { get; private set; }
+        public bool CoordonneesEnregistrees { get; private set; }
 
         // Afficher la page de validation
         public IActionResult OnGet()
@@ -42,23 +44,18 @@ namespace ECommerce.Pages.Utilisateur
                 return RedirectToPage("Panier");
             }
 
-            // Seule la session du navigateur autorise le préremplissage.
-            int? clientId = HttpContext.Session.GetInt32("ClientId");
-            if (clientId.HasValue)
+            if (!ChargerClient())
             {
-                Client? existant = _context.Client.Find(clientId.Value);
-                if (existant != null)
-                {
-                    Client = existant;
-                    CoordonneesEnSession = true;
-                }
+                return RedirectToPage("/Compte/Connexion");
             }
+            // L'adresse est vide avant la première commande
+            CoordonneesEnregistrees = !string.IsNullOrWhiteSpace(Client.Adresse);
 
             return Page();
         }
 
         // Confirmer la commande
-        public IActionResult OnPost(int[] produits, int[] quantites, decimal[] prix)
+        public async Task<IActionResult> OnPostAsync(int[] produits, int[] quantites, decimal[] prix)
         {
             if (!ChargerPanier())
             {
@@ -74,13 +71,23 @@ namespace ECommerce.Pages.Utilisateur
                 return RedirectToPage("Panier");
             }
 
-            if (!ModelState.IsValid)
+            if (!ChargerClient())
+            {
+                return RedirectToPage("/Compte/Connexion");
+            }
+
+            // Seuls les trois champs de livraison peuvent modifier la fiche.
+            bool livraisonValide = await TryUpdateModelAsync(Client, "Client",
+                c => c.Telephone, c => c.Adresse, c => c.Ville);
+
+            if (!livraisonValide)
             {
                 return Page();
             }
 
             // Créer la commande sans accepter d'identifiant client du formulaire.
             Commande commande = new Commande();
+            commande.Client = Client;
             commande.Lignes = Lignes;
             commande.EstPayee = false;
 
@@ -98,7 +105,6 @@ namespace ECommerce.Pages.Utilisateur
                     }
                 }
 
-                commande.Client = ObtenirClient();
                 _context.Commande.Add(commande);
 
                 // Enregistrer le client, la commande et ses lignes ensemble.
@@ -110,8 +116,6 @@ namespace ECommerce.Pages.Utilisateur
                 TempData["Erreur"] = "Erreur lors de l'enregistrement de la commande.";
                 return RedirectToPage("Panier");
             }
-
-            HttpContext.Session.SetInt32("ClientId", commande.ClientId);
 
             // Vider le panier
             _panierService.Vider();
@@ -131,35 +135,23 @@ namespace ECommerce.Pages.Utilisateur
             return RedirectToPage("Panier");
         }
 
-        private Client ObtenirClient()
+        // L'identifiant vient de la connexion, jamais du formulaire.
+        private bool ChargerClient()
         {
-            string nom = Client.Nom.Trim();
-            string prenom = Client.Prenom.Trim();
-            string email = Client.Email.Trim();
-
-            // Le verrou évite deux créations simultanées dans cette transaction.
-            Client? client = _context.Client
-                .FromSqlRaw("SELECT * FROM [Client] WITH (UPDLOCK, HOLDLOCK)")
-                .OrderBy(c => c.Id)
-                .FirstOrDefault(c => c.Nom.Trim() == nom &&
-                                     c.Prenom.Trim() == prenom &&
-                                     c.Email.Trim() == email);
-
-            if (client == null)
+            string? id = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(id, out int clientId))
             {
-                client = new Client();
-                client.Nom = nom;
-                client.Prenom = prenom;
-                client.Email = email;
-                _context.Client.Add(client);
+                return false;
             }
 
-            // Ces coordonnées peuvent changer à chaque commande.
-            client.Telephone = Client.Telephone.Trim();
-            client.Adresse = Client.Adresse.Trim();
-            client.Ville = Client.Ville.Trim();
+            Client? client = _context.Client.Find(clientId);
+            if (client == null)
+            {
+                return false;
+            }
 
-            return client;
+            Client = client;
+            return true;
         }
 
         // Préparer les lignes pour le récapitulatif et la confirmation.

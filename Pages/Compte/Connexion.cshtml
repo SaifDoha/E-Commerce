@@ -1,0 +1,49 @@
+@page
+@model ECommerce.Pages.Compte.ConnexionModel
+@{
+    ViewData["Title"] = "S'identifier";
+}
+
+<section class="panneau boite-compte">
+    <h1>S'identifier</h1>
+    <div asp-validation-summary="ModelOnly" class="erreur" role="alert"></div>
+
+    @if (!Model.EmailReconnu)
+    {
+        <!-- Étape 1 : l'email -->
+        <form method="post" asp-page-handler="Email">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div class="groupe">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" type="email" class="champ" autocomplete="username" autofocus />
+                <span asp-validation-for="Email" class="erreur"></span>
+            </div>
+            <button type="submit" class="bouton">Continuer</button>
+        </form>
+    }
+    else
+    {
+        <!-- Étape 2 : le mot de passe -->
+        <p>
+            @Model.Email
+            <a asp-page="Connexion" asp-route-ReturnUrl="@Model.ReturnUrl">Modifier</a>
+        </p>
+        <form method="post" asp-page-handler="MotDePasse">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <input type="hidden" asp-for="Email" />
+            <div class="groupe">
+                <label asp-for="MotDePasse"></label>
+                <input asp-for="MotDePasse" type="password" class="champ" autocomplete="current-password" autofocus />
+                <span asp-validation-for="MotDePasse" class="erreur"></span>
+            </div>
+            <button type="submit" class="bouton">S'identifier</button>
+        </form>
+    }
+</section>
+
+@if (!Model.EmailReconnu)
+{
+    <p class="separateur"><span>Nouveau chez NEXORA ?</span></p>
+    <a asp-page="Inscription" asp-route-ReturnUrl="@Model.ReturnUrl"
+       class="bouton bouton-blanc bouton-large">Créer votre compte NEXORA</a>
+}

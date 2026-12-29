@@ -1,0 +1,46 @@
+@page
+@model ECommerce.Pages.Compte.InscriptionModel
+@{
+    ViewData["Title"] = "Créer un compte";
+}
+
+<section class="panneau boite-compte">
+    <h1>Créer un compte</h1>
+    <div asp-validation-summary="ModelOnly" class="erreur" role="alert"></div>
+
+    <form method="post">
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div class="groupe">
+            <label asp-for="Prenom"></label>
+            <input asp-for="Prenom" class="champ" autocomplete="given-name" autofocus />
+            <span asp-validation-for="Prenom" class="erreur"></span>
+        </div>
+        <div class="groupe">
+            <label asp-for="Nom"></label>
+            <input asp-for="Nom" class="champ" autocomplete="family-name" />
+            <span asp-validation-for="Nom" class="erreur"></span>
+        </div>
+        <div class="groupe">
+            <label asp-for="Email"></label>
+            <input asp-for="Email" type="email" class="champ" autocomplete="username" />
+            <span asp-validation-for="Email" class="erreur"></span>
+        </div>
+        <div class="groupe">
+            <label asp-for="MotDePasse"></label>
+            <input asp-for="MotDePasse" type="password" class="champ" autocomplete="new-password"
+                   placeholder="Au moins 8 caractères" />
+            <span asp-validation-for="MotDePasse" class="erreur"></span>
+        </div>
+        <div class="groupe">
+            <label asp-for="Confirmation"></label>
+            <input asp-for="Confirmation" type="password" class="champ" autocomplete="new-password" />
+            <span asp-validation-for="Confirmation" class="erreur"></span>
+        </div>
+        <button type="submit" class="bouton">Créer votre compte</button>
+    </form>
+
+    <p class="deja-client">
+        Vous avez déjà un compte ?
+        <a asp-page="Connexion" asp-route-ReturnUrl="@Model.ReturnUrl">Identifiez-vous</a>
+    </p>
+</section>

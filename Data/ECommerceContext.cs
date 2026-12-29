@@ -20,5 +20,7 @@ namespace ECommerce.Data
         public DbSet<Commande> Commande { get; set; } = default!;
 
         public DbSet<LigneCommande> LigneCommande { get; set; } = default!;
+
+        public DbSet<Compte> Compte { get; set; } = default!;
     }
 }

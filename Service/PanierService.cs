@@ -1,4 +1,6 @@
 ﻿using ECommerce.Models;
+using Microsoft.Extensions.Caching.Distributed;
+using System.Security.Claims;
 using System.Text.Json; //pour la sérialisation et désérialisation du panier
 
 namespace ECommerce.Services
@@ -6,18 +8,44 @@ namespace ECommerce.Services
     public class PanierService
     {
         private readonly ProduitService _produitService;
-        private readonly ISession _session; //pour accéder à la session de l'utilisateur connecté
+        private readonly ISession _session; //panier du visiteur
+        private readonly IDistributedCache _cache; //panier du client connecté
+        private readonly string? _clientId; //null = visiteur
 
-        public PanierService(ProduitService produitService, IHttpContextAccessor accessor)
+        public PanierService(ProduitService produitService, IHttpContextAccessor accessor,
+                             IDistributedCache cache)
         {
             _produitService = produitService;
             _session = accessor.HttpContext!.Session;
+            _cache = cache;
+            // L'identifiant vient du cookie d'authentification, jamais d'un formulaire
+            _clientId = accessor.HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
         }
 
-        // Récupérer le panier
+        // Chaque client a sa propre clé, ex : panier:client:5
+        private static string CleClient(string clientId)
+        {
+            return "panier:client:" + clientId;
+        }
+
+        // Récupérer le panier du visiteur ou du client connecté
         public List<ArticlePanier> ObtenirPanier()
         {
-            string? json = _session.GetString("Panier"); //recuperer le panier de la session
+            return LirePanier(_clientId);
+        }
+
+        private List<ArticlePanier> LirePanier(string? clientId)
+        {
+            string? json;
+            if (clientId == null)
+            {
+                json = _session.GetString("Panier"); //visiteur : session
+            }
+            else
+            {
+                json = _cache.GetString(CleClient(clientId)); //client : cache
+            }
+
             if (json == null)
             {
                 return new List<ArticlePanier>();
@@ -29,12 +57,61 @@ namespace ECommerce.Services
             }
             return panier;
         }
-        
-        // Enregistrer le panier dans la session
+
+        // Enregistrer le panier au bon endroit
         private void EnregistrerPanier(List<ArticlePanier> panier)
         {
+            EcrirePanier(_clientId, panier);
+        }
+
+        private void EcrirePanier(string? clientId, List<ArticlePanier> panier)
+        {
             string json = JsonSerializer.Serialize(panier);//objet en json
-           _session.SetString("Panier", json); //enregistrer le panier dans la session
+            if (clientId == null)
+            {
+                _session.SetString("Panier", json);
+            }
+            else
+            {
+                _cache.SetString(CleClient(clientId), json, new DistributedCacheEntryOptions
+                {
+                    SlidingExpiration = TimeSpan.FromDays(30)
+                });
+            }
+        }
+
+        // À la connexion : ajouter le panier du visiteur à celui du client
+        public void Fusionner(string clientId)
+        {
+            List<ArticlePanier> visiteur = LirePanier(null);
+            if (visiteur.Count == 0)
+            {
+                return;
+            }
+
+            List<ArticlePanier> client = LirePanier(clientId);
+            var produits = _produitService.ProduitsDuPanier(visiteur);
+            foreach (var article in visiteur)
+            {
+                Produit? produit = produits.GetValueOrDefault(article.ProduitId);
+                if (produit == null || produit.Stock <= 0)
+                {
+                    continue; // produit supprimé ou épuisé
+                }
+
+                ArticlePanier? existant = client.FirstOrDefault(a => a.ProduitId == article.ProduitId);
+                if (existant == null)
+                {
+                    existant = new ArticlePanier();
+                    existant.ProduitId = article.ProduitId;
+                    client.Add(existant);
+                }
+                // Additionner sans dépasser le stock
+                existant.Quantite = Math.Min(existant.Quantite + article.Quantite, produit.Stock);
+            }
+
+            EcrirePanier(clientId, client);
+            _session.Remove("Panier");
         }
 
         // Ajouter un produit au panier
@@ -91,7 +168,7 @@ namespace ECommerce.Services
             {
                 return "Produit introuvable.";
             }
-  
+
             if (quantite <= 0)
             {
                 return "Quantité invalide.";
@@ -141,7 +218,14 @@ namespace ECommerce.Services
         // Vider le panier
         public void Vider()
         {
-            _session.Remove("Panier"); //supprimer le panier de la session
+            if (_clientId == null)
+            {
+                _session.Remove("Panier"); //supprimer le panier de la session
+            }
+            else
+            {
+                _cache.Remove(CleClient(_clientId));
+            }
         }
 
         // Compter le nombre total d'articles du panier

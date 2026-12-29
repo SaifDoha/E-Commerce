@@ -1,8 +1,9 @@
 ﻿@inject ECommerce.Data.ECommerceContext _context
 @inject ECommerce.Services.PanierService _panierService
+@using System.Security.Claims
 @{
-    int? clientId = Context.Session.GetInt32("ClientId");
-    string? prenom = clientId.HasValue ? _context.Client.Find(clientId.Value)?.Prenom : null;
+    // null si le visiteur n'est pas connecté
+    string? prenom = User.FindFirstValue(ClaimTypes.GivenName);
     var categories = _context.Categorie.ToList();
 }
 <!DOCTYPE html>
@@ -43,6 +44,17 @@
                 <small>Bonjour,</small>
                 <strong>@prenom</strong>
             </span>
+            <form method="post" asp-page="/Compte/Deconnexion">
+                <button type="submit" class="bloc-entete bouton-entete"><strong>Se déconnecter</strong></button>
+            </form>
+        }
+        else
+        {
+            <a asp-page="/Compte/Connexion"
+               asp-route-ReturnUrl="@(Context.Request.Path + Context.Request.QueryString)" class="bloc-entete">
+                <small>Bonjour,</small>
+                <strong>Identifiez-vous</strong>
+            </a>
         }
 
         <a asp-page="/Utilisateur/Commandes" class="bloc-entete">
