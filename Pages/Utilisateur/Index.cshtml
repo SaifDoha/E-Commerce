@@ -1,7 +1,15 @@
 @page
 @model ECommerce.Pages.Utilisateur.IndexModel
+@inject ECommerce.Services.ProduitService ProduitService
 @{
     ViewData["Title"] = "Accueil";
+
+    // Les deux sections utilisent la même présentation des produits.
+    var sections = new[]
+    {
+        new { Id = "promotions", Titre = "Nos promotions", Produits = Model.Promotions },
+        new { Id = "populaires", Titre = "Nos produits populaires", Produits = Model.Produits }
+    };
 }
 
 <h2 class="titre-bloc">Nos catégories</h2>
@@ -18,14 +26,71 @@
     }
 </div>
 
-<div class="titre-section">
-    <h2>Nos produits populaires</h2>
-    <a href="/Utilisateur/Catalogue">Voir tout →</a>
-</div>
-
-<div class="grille">
-    @foreach (var produit in Model.Produits)
+@foreach (var bloc in sections)
+{
+    if (bloc.Produits.Count == 0)
     {
-        <partial name="_CarteProduit" model="produit" />
+        continue;
     }
-</div>
+
+    <section aria-labelledby="@bloc.Id">
+        <div class="titre-section">
+            <h2 id="@bloc.Id">@bloc.Titre</h2>
+            @if (bloc.Id == "populaires")
+            {
+                <a href="/Utilisateur/Catalogue">Voir tout →</a>
+            }
+        </div>
+
+        <div class="grille">
+            @foreach (var produit in bloc.Produits)
+            {
+                <div class="carte">
+                    <a href="/Utilisateur/Details?id=@produit.Id">
+                        <img src="@produit.ImageUrl" alt="@produit.Nom" />
+                    </a>
+
+                    <a href="/Utilisateur/Details?id=@produit.Id" class="carte-nom">@produit.Nom</a>
+
+                    @if (produit.Stock > 0)
+                    {
+                        <p class="en-stock">En stock</p>
+                    }
+                    else
+                    {
+                        <p class="epuise">Épuisé</p>
+                    }
+
+                    <div class="carte-achat">
+                        <p class="prix">
+                            @if (produit.ValeurPromotion > 0)
+                            {
+                                <span class="remise">
+                                    <del>@produit.Prix.ToString("F2") DH</del>
+                                    <span class="taux-remise">-@(produit.ValeurPromotion.ToString("0.##")) %</span>
+                                </span>
+                            }
+                            <span class="prix-final">@ProduitService.CalculerPrixFinal(produit).ToString("F2") DH</span>
+                        </p>
+                        <a href="/Utilisateur/Details?id=@produit.Id">Voir le produit</a>
+                    </div>
+
+                    @if (produit.Stock > 0)
+                    {
+                        <form method="post" asp-page="/Utilisateur/Panier"
+                              asp-page-handler="Ajouter" asp-route-produitId="@produit.Id">
+                            <input type="hidden" name="quantite" value="1" />
+                            <button type="submit" class="bouton" aria-label="Ajouter au panier — @produit.Nom">
+                                Ajouter au panier
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <button type="button" class="bouton" disabled>Indisponible</button>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+}

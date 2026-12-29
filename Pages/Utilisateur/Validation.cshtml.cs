@@ -93,7 +93,8 @@ namespace ECommerce.Pages.Utilisateur
                 {
                     int resultat = _context.Produit.Where(p => p.Id == ligne.ProduitId
                             && p.Stock >= ligne.Quantite
-                            && p.Prix == ligne.PrixUnitaire)
+                            && p.Prix == ligne.Produit!.Prix
+                            && p.ValeurPromotion == ligne.Produit!.ValeurPromotion)
                         .ExecuteUpdate(p => p.SetProperty(
                             produit => produit.Stock,
                             produit => produit.Stock - ligne.Quantite));
@@ -193,12 +194,12 @@ namespace ECommerce.Pages.Utilisateur
                 ligne.ProduitId = article.ProduitId;
                 ligne.Produit = produit;
                 ligne.Quantite = article.Quantite;
-                ligne.PrixUnitaire = produit.Prix;
+                ligne.PrixUnitaire = _produitService.CalculerPrixFinal(produit);
 
                 Lignes.Add(ligne);
 
                 // Calculer le total
-                Total += produit.Prix * article.Quantite;
+                Total += ligne.PrixUnitaire * ligne.Quantite;
             }
             return true;
         }

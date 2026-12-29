@@ -39,7 +39,7 @@ namespace ECommerce.Pages.Utilisateur
                 {
                     PanierValide = false;
                 }
-                Total += produit.Prix * article.Quantite;
+                Total += _produitService.CalculerPrixFinal(produit) * article.Quantite;
             }
         }
 

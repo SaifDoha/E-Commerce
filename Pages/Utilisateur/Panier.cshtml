@@ -1,5 +1,6 @@
 ﻿@page
 @model ECommerce.Pages.Utilisateur.PanierModel
+@inject ECommerce.Services.ProduitService ProduitService
 
 @{
     ViewData["Title"] = "Mon panier";
@@ -62,6 +63,7 @@ else
                 <tr>
                     @if (produit != null)
                     {
+                        decimal prixFinal = ProduitService.CalculerPrixFinal(produit);
                         <td>
                             <img src="@produit.ImageUrl"
                                  alt="@produit.Nom"
@@ -72,7 +74,14 @@ else
                         </td>
 
                         <td>
-                            @produit.Prix DH
+                            @if (produit.ValeurPromotion > 0)
+                            {
+                                <span class="remise">
+                                    <del>@produit.Prix.ToString("F2") DH</del>
+                                    <span class="taux-remise">-@(produit.ValeurPromotion.ToString("0.##")) %</span>
+                                </span>
+                            }
+                            <span class="prix-final">@prixFinal.ToString("F2") DH</span>
                         </td>
 
                         <td>
@@ -111,7 +120,7 @@ else
 
                         </td>
                         <td>
-                            @(produit.Prix * article.Quantite) DH
+                            @((prixFinal * article.Quantite).ToString("F2")) DH
                         </td>
                     }
                     else
@@ -155,7 +164,7 @@ else
             <h2>Total du panier</h2>
 
             <p class="grand-prix">
-                @Model.Total DH
+                @Model.Total.ToString("F2") DH
             </p>
         }
         else

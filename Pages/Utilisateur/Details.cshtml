@@ -1,7 +1,9 @@
 @page
 @model ECommerce.Pages.Utilisateur.DetailsModel
+@inject ECommerce.Services.ProduitService ProduitService
 @{
     ViewData["Title"] = Model.Produit.Nom;
+    decimal prixFinal = ProduitService.CalculerPrixFinal(Model.Produit);
 }
 
 <p class="chemin">
@@ -16,7 +18,16 @@
     <div class="details-infos">
         <h1>@Model.Produit.Nom</h1>
         <p class="gris">Catégorie : @Model.NomCategorie</p>
-        <p class="grand-prix">@Model.Produit.Prix DH</p>
+        <p class="grand-prix">
+            @if (Model.Produit.ValeurPromotion > 0)
+            {
+                <span class="remise">
+                    <del>@Model.Produit.Prix.ToString("F2") DH</del>
+                    <span class="taux-remise">-@(Model.Produit.ValeurPromotion.ToString("0.##")) %</span>
+                </span>
+            }
+            <span class="prix-final">@prixFinal.ToString("F2") DH</span>
+        </p>
 
         @if (Model.Produit.Stock > 0)
         {
@@ -32,7 +43,16 @@
     </div>
 
     <div class="boite-achat">
-        <p class="grand-prix">@Model.Produit.Prix DH</p>
+        <p class="grand-prix">
+            @if (Model.Produit.ValeurPromotion > 0)
+            {
+                <span class="remise">
+                    <del>@Model.Produit.Prix.ToString("F2") DH</del>
+                    <span class="taux-remise">-@(Model.Produit.ValeurPromotion.ToString("0.##")) %</span>
+                </span>
+            }
+            <span class="prix-final">@prixFinal.ToString("F2") DH</span>
+        </p>
         <p>Livraison gratuite</p>
         <p>Retours faciles sous 14 jours</p>
 

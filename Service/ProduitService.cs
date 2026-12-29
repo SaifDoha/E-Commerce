@@ -31,17 +31,23 @@ namespace ECommerce.Services
             return _repository.ObtenirTous();
         }
 
+        public List<Produit> Promotions()
+        {
+            return _repository.ObtenirPromotions();
+        }
+
         public List<Produit> Rechercher(int? categorieId, string? recherche, string? tri)
         {
             var produits = _repository.Rechercher(categorieId, recherche);
 
+            // Le tri par prix doit suivre le montant affiché au client.
             if (tri == "prix_croissant")
             {
-                return produits.OrderBy(p => p.Prix).ToList();
+                return produits.OrderBy(CalculerPrixFinal).ToList();
             }
             if (tri == "prix_decroissant")
             {
-                return produits.OrderByDescending(p => p.Prix).ToList();
+                return produits.OrderByDescending(CalculerPrixFinal).ToList();
             }
 
             return produits;

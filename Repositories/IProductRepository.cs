@@ -6,6 +6,7 @@ namespace ECommerce.Repositories
     {
         Produit? Trouver(int id);
         List<Produit> ObtenirTous();
+        List<Produit> ObtenirPromotions();//récupérer les produits en promotion
         List<Produit> Rechercher(int? categorieId, string? recherche);
         Dictionary<int, Produit> TrouverParIds(int[] ids);
 

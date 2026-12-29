@@ -20,6 +20,15 @@ namespace ECommerce.Repositories
             return _context.Produit.AsNoTracking().ToList();
         }
 
+        public List<Produit> ObtenirPromotions()
+        {
+            return _context.Produit.AsNoTracking()
+                .Where(p => p.ValeurPromotion > 0)
+                .OrderByDescending(p => p.ValeurPromotion)
+                .ThenByDescending(p => p.Id)
+                .ToList();
+        }
+
         public List<Produit> Rechercher(int? categorieId, string? recherche)
         {
             var requete = _context.Produit.AsNoTracking();

@@ -1,5 +1,6 @@
 @page
 @model ECommerce.Pages.Utilisateur.CatalogueModel
+@inject ECommerce.Services.ProduitService ProduitService
 @{
     ViewData["Title"] = "Catalogue";
 }
@@ -30,7 +31,51 @@
         <div class="grille">
             @foreach (var produit in Model.Produits)
             {
-                <partial name="_CarteProduit" model="produit" />
+                <div class="carte">
+                    <a href="/Utilisateur/Details?id=@produit.Id">
+                        <img src="@produit.ImageUrl" alt="@produit.Nom" />
+                    </a>
+
+                    <a href="/Utilisateur/Details?id=@produit.Id" class="carte-nom">@produit.Nom</a>
+
+                    @if (produit.Stock > 0)
+                    {
+                        <p class="en-stock">En stock</p>
+                    }
+                    else
+                    {
+                        <p class="epuise">Épuisé</p>
+                    }
+
+                    <div class="carte-achat">
+                        <p class="prix">
+                            @if (produit.ValeurPromotion > 0)
+                            {
+                                <span class="remise">
+                                    <del>@produit.Prix.ToString("F2") DH</del>
+                                    <span class="taux-remise">-@(produit.ValeurPromotion.ToString("0.##")) %</span>
+                                </span>
+                            }
+                            <span class="prix-final">@ProduitService.CalculerPrixFinal(produit).ToString("F2") DH</span>
+                        </p>
+                        <a href="/Utilisateur/Details?id=@produit.Id">Voir le produit</a>
+                    </div>
+
+                    @if (produit.Stock > 0)
+                    {
+                        <form method="post" asp-page="/Utilisateur/Panier"
+                              asp-page-handler="Ajouter" asp-route-produitId="@produit.Id">
+                            <input type="hidden" name="quantite" value="1" />
+                            <button type="submit" class="bouton" aria-label="Ajouter au panier — @produit.Nom">
+                                Ajouter au panier
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <button type="button" class="bouton" disabled>Indisponible</button>
+                    }
+                </div>
             }
         </div>
     </section>
