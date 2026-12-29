@@ -82,5 +82,17 @@ namespace ECommerce.Repositories
 
             return supprimes == 1;
         }
+
+        //Diminuer le stock lors de la confirmation d'une commande.
+        public bool DiminuerStock(int id, int quantite, decimal prixAttendu, decimal promotionAttendue)
+        {
+            // La page de validation a déjà ouvert la transaction de la commande.
+            int resultat = _context.Produit
+                .Where(p => p.Id == id && p.Stock >= quantite
+                    && p.Prix == prixAttendu && p.ValeurPromotion == promotionAttendue)
+                .ExecuteUpdate(m => m.SetProperty(p => p.Stock, p => p.Stock - quantite));
+
+            return resultat == 1;
+        }
     }
 }

@@ -91,15 +91,7 @@ namespace ECommerce.Pages.Utilisateur
                 // Vérifier et diminuer le stock
                 foreach (var ligne in Lignes)
                 {
-                    int resultat = _context.Produit.Where(p => p.Id == ligne.ProduitId
-                            && p.Stock >= ligne.Quantite
-                            && p.Prix == ligne.Produit!.Prix
-                            && p.ValeurPromotion == ligne.Produit!.ValeurPromotion)
-                        .ExecuteUpdate(p => p.SetProperty(
-                            produit => produit.Stock,
-                            produit => produit.Stock - ligne.Quantite));
-
-                    if (resultat == 0)
+                    if (!_produitService.DiminuerStock(ligne))
                     {
                         TempData["Erreur"] = "Le prix ou le stock a changé. Vérifiez votre panier.";
                         return RedirectToPage("Panier");

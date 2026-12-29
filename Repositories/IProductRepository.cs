@@ -13,5 +13,6 @@ namespace ECommerce.Repositories
         void Ajouter(Produit produit);
         bool Modifier(Produit produit);
         bool Supprimer(int id);
+        bool DiminuerStock(int id, int quantite, decimal prixAttendu, decimal promotionAttendue);
     }
 }

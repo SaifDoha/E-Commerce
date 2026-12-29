@@ -70,6 +70,18 @@ namespace ECommerce.Services
             return quantite > 0 && quantite <= produit.Stock;
         }
 
+        public bool DiminuerStock(LigneCommande ligne)
+        {
+            if (ligne.Produit == null || ligne.Quantite <= 0 ||
+                ligne.PrixUnitaire != CalculerPrixFinal(ligne.Produit))
+            {
+                return false;
+            }
+
+            return _repository.DiminuerStock(ligne.ProduitId, ligne.Quantite,
+                ligne.Produit.Prix, ligne.Produit.ValeurPromotion);
+        }
+
         public void Ajouter(Produit produit)
         {
             _repository.Ajouter(produit);
