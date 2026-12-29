@@ -1,15 +1,24 @@
 ﻿using ECommerce.Models;
 using ECommerce.Repositories;
+using ECommerce.Strategies;
 
 namespace ECommerce.Services
 {
     public class ProduitService
     {
         private readonly IProductRepository _repository;
+        private readonly IStrategiePromotion _strategiePromotion;
 
-        public ProduitService(IProductRepository repository)
+        public ProduitService(IProductRepository repository, IStrategiePromotion strategiePromotion)
         {
             _repository = repository;
+            _strategiePromotion = strategiePromotion;
+        }
+
+        // Le prix de base reste intact, même quand la promotion change.
+        public decimal CalculerPrixFinal(Produit produit)
+        {
+            return _strategiePromotion.CalculerPrix(produit.Prix, produit.ValeurPromotion);
         }
 
         public Produit? Trouver(int id)

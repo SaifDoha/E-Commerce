@@ -2,6 +2,7 @@ using System.Globalization;
 using ECommerce.Data;
 using ECommerce.Repositories;
 using ECommerce.Services;
+using ECommerce.Strategies;
 using Microsoft.EntityFrameworkCore;
 
 CultureInfo.DefaultThreadCurrentCulture =
@@ -33,6 +34,7 @@ builder.Services.AddHttpContextAccessor();
 
 // Les services et le repository partagent le même contexte EF pendant la requête.
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<IStrategiePromotion, PromotionPourcentage>();
 builder.Services.AddScoped<ProduitService>();
 builder.Services.AddScoped<PanierService>(); //ajout du service PanierService pour gérer le panier d'achat
 

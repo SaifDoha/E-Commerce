@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ECommerce.Models
 {
-    public class Produit
+    public class Produit : IValidatableObject
     {
         public int Id { get; set; }
 
@@ -18,6 +18,24 @@ namespace ECommerce.Models
         [Range(0.01, 100000, ErrorMessage = "Le prix doit être entre 0.01 et 100000.")]
         [Column(TypeName = "decimal(18,2)")]
         public decimal Prix { get; set; }
+
+        [Range(typeof(decimal), "0", "100", ErrorMessage = "La promotion doit être entre 0 et 100 %.")]
+        [Column(TypeName = "decimal(5,2)")]
+        [Display(Name = "Promotion (%)")]
+        public decimal ValeurPromotion { get; set; } = 0;
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (ValeurPromotion != decimal.Round(ValeurPromotion, 2))
+            {
+                yield return new ValidationResult("Utilisez au maximum deux décimales.",
+                    new[] { nameof(ValeurPromotion) });
+            }
+        }
+
+        [NotMapped]
+        public string TypePromotion =>
+            ValeurPromotion > 0 ? "Pourcentage" : "Aucune";
 
         [Range(0, 10000, ErrorMessage = "Le stock doit être entre 0 et 10000.")]
         public int Stock { get; set; }
