@@ -1,5 +1,6 @@
 using ECommerce.Data;
 using ECommerce.Models;
+using ECommerce.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -8,10 +9,12 @@ namespace ECommerce.Pages.Admin
     public class CreateModel : PageModel
     {
         private readonly ECommerceContext _context;
+        private readonly ProduitService _produitService;
 
-        public CreateModel(ECommerceContext context)
+        public CreateModel(ECommerceContext context, ProduitService produitService)
         {
             _context = context;
+            _produitService = produitService;
         }
 
         [BindProperty]
@@ -32,8 +35,7 @@ namespace ECommerce.Pages.Admin
                 Categories = _context.Categorie.ToList();
                 return Page();                                   // on réaffiche le formulaire avec les erreurs
             }
-            _context.Produit.Add(Produit);                       // ajoute le produit
-            _context.SaveChanges();                              // enregistre dans SQL Server (INSERT)
+            _produitService.Ajouter(Produit);
             return RedirectToPage("Index");                      // retour à la liste
         }
     }

@@ -1,4 +1,3 @@
-using ECommerce.Data;
 using ECommerce.Models;
 using ECommerce.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -8,17 +7,17 @@ namespace ECommerce.Pages.Utilisateur
 {
     public class PanierModel : PageModel
     {
-        private readonly ECommerceContext _context; 
+        private readonly ProduitService _produitService;
         private readonly PanierService _panierService;
-        public PanierModel(ECommerceContext context,
+        public PanierModel(ProduitService produitService,
                            PanierService panierService)
         {
-            _context = context;
+            _produitService = produitService;
             _panierService = panierService;
         }
 
         public List<ArticlePanier> Articles { get; set; }= new List<ArticlePanier>();
-        public List<Produit> Produits { get; set; }= new List<Produit>();
+        public Dictionary<int, Produit> Produits { get; set; } = new Dictionary<int, Produit>();
         public decimal Total { get; set; } = 0;
         public bool PanierValide { get; set; } = true;
 
@@ -26,22 +25,21 @@ namespace ECommerce.Pages.Utilisateur
         public void OnGet()
         {
             Articles = _panierService.ObtenirPanier();
+            Produits = _produitService.ProduitsDuPanier(Articles);
             foreach (var article in Articles)
             {
-                Produit? produit =_context.Produit.Find(article.ProduitId);
-                if (produit != null)
+                Produit? produit = Produits.GetValueOrDefault(article.ProduitId);
+                if (produit == null)
                 {
-                    Produits.Add(produit);
-                    if (article.Quantite < 1 || article.Quantite > produit.Stock)
-                    {
-                        PanierValide = false;
-                    }
-                    Total += produit.Prix * article.Quantite;
+                    PanierValide = false;
+                    continue;
                 }
-                else
+
+                if (!_produitService.QuantiteDisponible(produit, article.Quantite))
                 {
                     PanierValide = false;
                 }
+                Total += produit.Prix * article.Quantite;
             }
         }
 

@@ -1,23 +1,24 @@
-using ECommerce.Data;
 using ECommerce.Models;
+using ECommerce.Services;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace ECommerce.Pages.Admin
 {
     public class IndexModel : PageModel
     {
-        private readonly ECommerceContext _context;
+        private readonly ProduitService _produitService;
 
-        public IndexModel(ECommerceContext context)
+        public IndexModel(ProduitService produitService)
         {
-            _context = context;
+            _produitService = produitService;
         }
-        //list de Produit vide
+
+        // Produits affichés dans la liste d’administration
         public List<Produit> Produits { get; set; } = new List<Produit>();
 
         public void OnGet()
         {
-            Produits = _context.Produit.ToList();
+            Produits = _produitService.ObtenirTous();
         }
     }
 }

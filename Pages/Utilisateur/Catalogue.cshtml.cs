@@ -1,5 +1,6 @@
 using ECommerce.Data;
 using ECommerce.Models;
+using ECommerce.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -8,10 +9,12 @@ namespace ECommerce.Pages.Utilisateur
     public class CatalogueModel : PageModel
     {
         private readonly ECommerceContext _context;
+        private readonly ProduitService _produitService;
 
-        public CatalogueModel(ECommerceContext context)
+        public CatalogueModel(ECommerceContext context, ProduitService produitService)
         {
             _context = context;
+            _produitService = produitService;
         }
         public string Titre { get; set; } = "Tous les produits";
         public List<Categorie> Categories { get; set; } = new List<Categorie>();
@@ -22,44 +25,21 @@ namespace ECommerce.Pages.Utilisateur
 
         public void OnGet()
         {
-            var requete = from p in _context.Produit select p;
-            // 1. Filtrer par catégorie
-            if (CategorieId != null)
+            if (CategorieId.HasValue)
             {
-                requete = from p in requete
-                          where p.CategorieId == CategorieId
-                          select p;
-
-                Categorie? categorie = _context.Categorie.Find(CategorieId);
+                Categorie? categorie = _context.Categorie.Find(CategorieId.Value);
                 if (categorie != null)
                 {
                     Titre = categorie.Nom;
                 }
             }
-            // 2. Rechercher un mot dans le nom
-            if (Recherche != null && Recherche != "")
-            {
-                requete = from p in requete
-                          where p.Nom.Contains(Recherche)
-                          select p;
 
+            if (!string.IsNullOrEmpty(Recherche))
+            {
                 Titre = "Résultats pour : " + Recherche;
             }
-            // 3. Trier
-            if (Tri == "prix_croissant")
-            {
-                requete = from p in requete orderby p.Prix select p;
-            }
-            else if (Tri == "prix_decroissant")
-            {
-                requete = from p in requete orderby p.Prix descending select p;
-            }
-            else
-            {
-                requete = from p in requete orderby p.Nom select p;
-            }
 
-            Produits = requete.ToList();
+            Produits = _produitService.Rechercher(CategorieId, Recherche, Tri);
         }
     }
 }

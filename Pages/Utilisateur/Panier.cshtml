@@ -58,7 +58,7 @@ else
             @foreach (var article in Model.Articles)
             {
                 // Rechercher le produit correspondant
-                var produit = Model.Produits.FirstOrDefault(p => p.Id == article.ProduitId);
+                var produit = Model.Produits.GetValueOrDefault(article.ProduitId);
                 <tr>
                     @if (produit != null)
                     {

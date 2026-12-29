@@ -1,18 +1,17 @@
-using ECommerce.Data;
 using ECommerce.Models;
+using ECommerce.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
 
 namespace ECommerce.Pages.Admin
 {
     public class DeleteModel : PageModel
     {
-        private readonly ECommerceContext _context;
+        private readonly ProduitService _produitService;
 
-        public DeleteModel(ECommerceContext context)
+        public DeleteModel(ProduitService produitService)
         {
-            _context = context;
+            _produitService = produitService;
         }
 
         public Produit Produit { get; set; } = new Produit();
@@ -20,7 +19,7 @@ namespace ECommerce.Pages.Admin
         //sert à récupérer le produit et à afficher la page de confirmation avant sa suppression.
         public IActionResult OnGet(int id)
         {
-            Produit? produit = _context.Produit.Find(id);
+            Produit? produit = _produitService.Trouver(id);
             if (produit == null)
             {
                 return NotFound();
@@ -32,14 +31,10 @@ namespace ECommerce.Pages.Admin
 
         public IActionResult OnPost(int id)
         {
-            // Conserver les lignes des anciennes commandes liées au produit.
-            int supprimes = _context.Produit
-                .Where(p => p.Id == id && !_context.LigneCommande.Any(l => l.ProduitId == p.Id))
-                .ExecuteDelete();
-
-            if (supprimes == 0 && _context.Produit.Any(p => p.Id == id))
+            string? erreur = _produitService.Supprimer(id);
+            if (erreur != null)
             {
-                TempData["Erreur"] = "Ce produit figure dans une commande. Pour le retirer de la vente, passez son stock à zéro.";
+                TempData["Erreur"] = erreur;
             }
 
             return RedirectToPage("Index");

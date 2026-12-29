@@ -11,12 +11,15 @@ namespace ECommerce.Pages.Utilisateur
     public class ValidationModel : PageModel
     {
         private readonly ECommerceContext _context;
+        private readonly ProduitService _produitService;
         private readonly PanierService _panierService;
         private readonly EmailService _emailService;
 
-        public ValidationModel(ECommerceContext context, PanierService panierService, EmailService emailService)
+        public ValidationModel(ECommerceContext context, ProduitService produitService,
+                               PanierService panierService, EmailService emailService)
         {
             _context = context;
+            _produitService = produitService;
             _panierService = panierService;
             _emailService = emailService;
         }
@@ -175,12 +178,11 @@ namespace ECommerce.Pages.Utilisateur
                 return false;
             }
 
+            var produits = _produitService.ProduitsDuPanier(panier);
             foreach (var article in panier.OrderBy(a => a.ProduitId))
             {
-                Produit? produit = _context.Produit.Find(article.ProduitId);
-                // Vérifier le produit et le stock
-                if (produit == null || article.Quantite <= 0 ||
-                    article.Quantite > produit.Stock)
+                Produit? produit = produits.GetValueOrDefault(article.ProduitId);
+                if (produit == null || !_produitService.QuantiteDisponible(produit, article.Quantite))
                 {
                     TempData["Erreur"] = "Produit indisponible ou stock insuffisant.";
 

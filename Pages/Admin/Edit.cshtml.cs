@@ -1,5 +1,6 @@
 using ECommerce.Data;
 using ECommerce.Models;
+using ECommerce.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
@@ -8,12 +9,14 @@ namespace ECommerce.Pages.Admin
     public class EditModel : PageModel
     {
         private readonly ECommerceContext _context;
+        private readonly ProduitService _produitService;
 
-        public EditModel(ECommerceContext context)
+        public EditModel(ECommerceContext context, ProduitService produitService)
         {
             _context = context;
+            _produitService = produitService;
         }
-
+        //remplie le produit d apres le formulaire
         [BindProperty]
         public Produit Produit { get; set; } = new Produit();
 
@@ -22,7 +25,7 @@ namespace ECommerce.Pages.Admin
 
         public IActionResult OnGet(int id)
         {
-            Produit? produit = _context.Produit.Find(id);
+            Produit? produit = _produitService.Trouver(id);
             if (produit == null)
             {
                 return NotFound();
@@ -41,8 +44,10 @@ namespace ECommerce.Pages.Admin
                 return Page();
             }
 
-            _context.Produit.Update(Produit);
-            _context.SaveChanges();
+            if (!_produitService.Modifier(Produit))
+            {
+                return NotFound();
+            }
 
             return RedirectToPage("Index");
         }

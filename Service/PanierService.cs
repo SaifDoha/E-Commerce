@@ -1,17 +1,16 @@
 ﻿using ECommerce.Models;
-using ECommerce.Data;
 using System.Text.Json; //pour la sérialisation et désérialisation du panier
 
 namespace ECommerce.Services
 {
     public class PanierService
     {
-        private readonly ECommerceContext _context; //pour accéder à la base de données
+        private readonly ProduitService _produitService;
         private readonly ISession _session; //pour accéder à la session de l'utilisateur connecté
 
-        public PanierService(ECommerceContext context, IHttpContextAccessor accessor)
+        public PanierService(ProduitService produitService, IHttpContextAccessor accessor)
         {
-            _context = context;
+            _produitService = produitService;
             _session = accessor.HttpContext!.Session;
         }
 
@@ -41,7 +40,7 @@ namespace ECommerce.Services
         // Ajouter un produit au panier
         public string? Ajouter(int produitId, int quantite)
         {
-            Produit? produit = _context.Produit.Find(produitId);
+            Produit? produit = _produitService.Trouver(produitId);
             if (produit == null)
             {
                 return "Produit introuvable.";
@@ -70,7 +69,7 @@ namespace ECommerce.Services
             }
 
             // Si le produit n'existe pas dans le panier
-            if (quantite > produit.Stock)
+            if (!_produitService.QuantiteDisponible(produit, quantite))
             {
                 return "Stock insuffisant.";
             }
@@ -87,7 +86,7 @@ namespace ECommerce.Services
         // Modifier la quantité d'un article
         public string? ModifierQuantite(int produitId, int quantite)
         {
-            Produit? produit = _context.Produit.Find(produitId);
+            Produit? produit = _produitService.Trouver(produitId);
             if (produit == null)
             {
                 return "Produit introuvable.";
@@ -98,7 +97,7 @@ namespace ECommerce.Services
                 return "Quantité invalide.";
             }
 
-            if (quantite > produit.Stock)
+            if (!_produitService.QuantiteDisponible(produit, quantite))
             {
                 return "Stock insuffisant.";
             }

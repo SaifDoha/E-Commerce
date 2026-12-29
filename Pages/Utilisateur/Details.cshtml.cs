@@ -1,23 +1,28 @@
 using ECommerce.Data;
 using ECommerce.Models;
+using ECommerce.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace ECommerce.Pages.Utilisateur 
+namespace ECommerce.Pages.Utilisateur
 {
     public class DetailsModel : PageModel
     {
         private readonly ECommerceContext _context;
-        public DetailsModel(ECommerceContext context) {
+        private readonly ProduitService _produitService;
+        public DetailsModel(ECommerceContext context, ProduitService produitService)
+        {
             _context = context;
+            _produitService = produitService;
         }
         public Produit Produit { get; set; } = new Produit();
         public string NomCategorie { get; set; } = "";
 
-        public IActionResult OnGet(int id) {
-
-            Produit? produit = _context.Produit.Find(id);
-            if (produit == null) {
+        public IActionResult OnGet(int id)
+        {
+            Produit? produit = _produitService.Trouver(id);
+            if (produit == null)
+            {
                 return NotFound();
             }
             Produit = produit;
